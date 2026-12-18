@@ -415,6 +415,26 @@ clickGuide(node)
 check('占位符里的词不再把无关模板顶成强匹配', !!draft && draft.indexOf('【我挑的这条】') < 0,
   String(draft).slice(0, 90))
 
+/* ---- 候选清单也要求核心命中：只在正文撞词的碎渣不许混进候选 ---- */
+setLib([
+  // 只在正文里撞上「内部」「工具」，标题/标签/什么时候用 一个都不沾 -> 不该进候选
+  mk('n1', '某模板', '内部工具 内部工具 内部工具。', [], '完全不相干'),
+  // 什么时候用里有「内部」「工具」-> 该进候选
+  mk('n2', '对齐目标', '先对齐再动手。', [], '做内部工具时先对齐目标'),
+  // 另一条也核心命中「内部」「工具」，与上一条分数接近 -> 不判强匹配，走候选
+  mk('n3', '用最小实验替代空想', '先挑一个最小验证。', [], '要做内部工具但形态还没定时先做小实验'),
+])
+liveNodes = [{ kind: 'user', data: { source: { text: '我想给公司做一个内部工具，不知道第一版该做哪些功能' } } }]
+liveDraft = ''
+draft = null
+hookStore.clear()
+openPanel()
+node = draw()
+clickGuide(node)
+check('走候选分支而不是直接给正文', !!draft && draft.indexOf('从下面这几条里挑一条') >= 0, String(draft).slice(0, 120))
+check('候选里有核心命中的那条', !!draft && draft.indexOf('对齐目标') >= 0, String(draft).slice(0, 200))
+check('只在正文撞词的碎渣不进候选', !!draft && draft.indexOf('某模板') < 0, String(draft).slice(0, 200))
+
 
 console.log('')
 let fails = 0
